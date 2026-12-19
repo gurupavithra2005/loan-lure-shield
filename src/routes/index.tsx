@@ -1,23 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+import { LoanShieldApp } from "@/components/loan-shield/LoanShieldApp";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  validateSearch: z.object({ tab: z.string().default("scanner").catch("scanner") }),
+  head: () => ({
+    meta: [
+      { title: "LoanShield — On-Device Fake-Loan Message & Link Checker" },
+      { name: "description", content: "Check loan messages and suspicious links on your device with LoanShield, a transparent FIN07 educational safety prototype." },
+      { property: "og:title", content: "LoanShield — On-Device Fake-Loan Checker" },
+      { property: "og:description", content: "Check loan messages and suspicious links on your device. Your text stays local." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: LoanShieldApp,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
