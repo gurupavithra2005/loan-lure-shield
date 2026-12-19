@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link2, LockKeyhole, MessageSquareText, Microscope, ShieldCheck, Sparkles } from "lucide-react";
+import { CheckCircle2, Link2, LockKeyhole, MessageSquareText, Microscope, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { Toaster, toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 import { HistoryView, LinkInspectorView, SampleLibraryView, TestBenchView, type HistoryRecord } from "@/components/loan-shield/OtherViews";
 import { ScanResults } from "@/components/loan-shield/ScanResults";
 import { SYNTHETIC_SAMPLES } from "@/data/syntheticSamples";
