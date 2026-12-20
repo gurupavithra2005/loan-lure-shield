@@ -119,6 +119,12 @@ const RULES: Record<Exclude<CategoryKey, "links" | "impersonation">, Rule[]> = {
   ],
 };
 
+const LINK_TEXT_RULES: Rule[] = [
+  { regex: /\.apk\b/gi, weight: 72 },
+  { regex: /download\b[^\n]{0,100}?\bapk\b/gi, weight: 72 },
+  { regex: /install\s+(?:this\s+)?loan\s+app/gi, weight: 72 },
+];
+
 const SAFETY_CONTEXT = /never\s+(?:share|send|reveal)|do\s+not\s+(?:share|send|reveal)|don't\s+(?:share|send|reveal)|never\s+ask\s+for|will\s+never\s+ask|பகிர\s+வேண்டாம்|அனுப்ப\s+வேண்டாம்|கேட்கமாட்டோம்|யாரிடமும்\s+பகிராதீர்கள்/iu;
 const DISCLAIMER = /never\s+ask\s+for\s+(?:your\s+)?(?:OTP|PIN)|never\s+share\s+(?:your\s+)?(?:OTP|UPI\s+PIN)|do\s+not\s+share\s+(?:your\s+)?(?:OTP|PIN)|பகிர\s+வேண்டாம்|யாரிடமும்\s+பகிராதீர்கள்/iu;
 const INFORMATIONAL = /for\s+information\s+only|informational\s+(?:alert|message)|no\s+action\s+required|official\s+safety\s+alert|தகவலுக்காக\s+மட்டும்|நடவடிக்கை\s+தேவையில்லை|info\s+mattum/iu;
@@ -185,6 +191,14 @@ export function scanMessage(text: string): ScanResult {
     }
   }
 
+  for (const rule of LINK_TEXT_RULES) {
+    for (const match of text.matchAll(rule.regex)) {
+      const phrase = match[0];
+      const start = match.index ?? 0;
+      record("links", phrase, start, start + phrase.length, rule.weight);
+    }
+  }
+
   const links = extractUrls(text).map(({ value }) => inspectLink(value));
   for (const occurrence of extractUrls(text)) {
     const inspection = inspectLink(occurrence.value);
@@ -222,11 +236,12 @@ export function scanMessage(text: string): ScanResult {
   const trustSignals: ScanResult["trustSignals"] = [];
   if (DISCLAIMER.test(text)) trustSignals.push("disclaimer");
   if (INFORMATIONAL.test(text)) trustSignals.push("informational");
-  if (!categoryPoints.urgency) trustSignals.push("no-pressure");
+  if (active.length === 0) trustSignals.push("no-pressure");
   const hasRiskyFee = categoryPoints.fees > 0;
   const hasRiskyLink = categoryPoints.links > 0;
-  if ((DISCLAIMER.test(text) || INFORMATIONAL.test(text)) && !hasRiskyFee && !hasRiskyLink && !categoryPoints.urgency) {
-    score = Math.max(0, score - 12);
+  if (!hasRiskyFee && !hasRiskyLink && !categoryPoints.urgency) {
+    if (DISCLAIMER.test(text)) score = Math.max(0, score - 20);
+    else if (INFORMATIONAL.test(text)) score = Math.max(0, score - 12);
   }
   const riskScore = Math.max(0, Math.min(100, Math.round(score)));
   const signalCount = flags.length;

@@ -107,11 +107,14 @@ function HighlightedMessage({ text, result, language, onSelect }: ScanResultsPro
 function createFamilyWarning(language: AppLanguage, result: ScanResult): string {
   const score = result.riskScore;
   if (language === "ta") {
+    if (result.verdict === "safe") return `பாதுகாப்பு குறிப்பு: வலுவான மோசடி அறிகுறிகள் எதுவும் கண்டறியப்படவில்லை. இருந்தாலும் வங்கியின் அதிகாரப்பூர்வ வழியில் சரிபார்க்கவும். தகவல் குறிப்பு: 1930 · cybercrime.gov.in`;
     return `குடும்ப எச்சரிக்கை: இந்தச் செய்தியில் ${score}/100 ஆபத்து அறிகுறிகள் உள்ளன. இணைப்பைத் திறக்காதீர்கள்; OTP/PIN பகிராதீர்கள்; முன்பணம் செலுத்தாதீர்கள். வங்கியின் அதிகாரப்பூர்வ வழியில் சரிபார்க்கவும். தகவல் குறிப்பு: 1930 · cybercrime.gov.in`;
   }
   if (language === "tanglish") {
+    if (result.verdict === "safe") return "Safety check note: Indha message-la strong scam signals kidaikkala. Aana bank-oda official channel-la verify pannunga. Reference mattum: 1930 · cybercrime.gov.in";
     return `Family warning: Indha message-la ${score}/100 risk signals irukku. Link open panna vendam; OTP/PIN share panna vendam; advance fee pay panna vendam. Bank-oda official channel-la verify pannunga. Reference: 1930 · cybercrime.gov.in`;
   }
+  if (result.verdict === "safe") return "Safety check note: No strong scam signals found. Still verify through your bank’s official channel. Reference only: 1930 · cybercrime.gov.in";
   return `Family warning: This message showed ${score}/100 risk signals. Don’t open links, share OTP/PIN details, or pay an upfront fee. Verify with the bank through an official channel. Reference: 1930 · cybercrime.gov.in`;
 }
 
@@ -239,7 +242,7 @@ export function ScanResults({ text, result, language }: ScanResultsProps) {
       <article className="panel">
         <div className="section-heading">
           <div><div className="eyebrow">{t("categories")}</div><h3>{t("categoryBreakdown")}</h3></div>
-          <span className="subtle-counter">7 {language === "ta" ? "வகைகள்" : "signals"}</span>
+          <span className="subtle-counter">{result.categories.filter((category) => category.score > 0).length} {t("triggered")}</span>
         </div>
         <div className="category-list">
           {result.categories.map((category) => {
@@ -278,7 +281,7 @@ export function ScanResults({ text, result, language }: ScanResultsProps) {
       </article>
 
       <article className="panel safe-steps-panel">
-        <div className="section-heading"><div><div className="eyebrow">{t("stepVerify")}</div><h3>{t("nextSteps")}</h3></div><ShieldAlert size={20} aria-hidden="true" /></div>
+        <div className="section-heading"><div><div className="eyebrow">{t("recommendedActions")}</div><h3>{t("nextSteps")}</h3></div><ShieldAlert size={20} aria-hidden="true" /></div>
         <div className="safe-step-list">
           {steps.map((step, index) => {
             const isChecked = checked.has(index);
@@ -307,7 +310,7 @@ export function ScanResults({ text, result, language }: ScanResultsProps) {
         <div className="section-heading"><div><div className="eyebrow">{t("familyWarning")}</div><h3>{t("familyWarning")}</h3></div><Clipboard size={18} aria-hidden="true" /></div>
         <p className="family-warning">{warning}</p>
         <div className="action-row">
-          <button className="button button-secondary" onClick={() => void copyText(warning)} type="button"><Clipboard size={15} aria-hidden="true" />{t("familyWarning")}</button>
+          <button className="button button-secondary" onClick={() => void copyText(warning)} type="button"><Clipboard size={15} aria-hidden="true" />{t("copyWarning")}</button>
           <button className="button button-secondary" onClick={() => void copyText(buildReport(text, result, language))} type="button"><Clipboard size={15} aria-hidden="true" />{t("copyReport")}</button>
           <button className="button button-secondary" onClick={downloadReport} type="button"><Download size={15} aria-hidden="true" />{t("download")}</button>
         </div>

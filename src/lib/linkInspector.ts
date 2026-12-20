@@ -46,8 +46,12 @@ function registeredRoot(host: string): string {
 }
 
 export function defangUrl(input: string): string {
-  return input
+  const normalized = input
     .trim()
+    .replace(/^hxxps:/i, "https:")
+    .replace(/^hxxp:/i, "http:")
+    .replace(/\[\.\]/g, ".");
+  return normalized
     .replace(/^https:/i, "hxxps:")
     .replace(/^http:/i, "hxxp:")
     .replace(/\./g, "[.]");
@@ -55,7 +59,7 @@ export function defangUrl(input: string): string {
 
 export function extractUrls(text: string): Array<{ start: number; end: number; value: string }> {
   const matches: Array<{ start: number; end: number; value: string }> = [];
-  const pattern = /(?:https?:\/\/|www\.)[^\s<>"'`]+|\b(?:[a-z0-9-]+\.)+(?:com|org|net|in|xyz|top|tk|ml|click|info|vip|buzz|co)(?:\/[^\s<>"'`]*)?/gi;
+  const pattern = /(?:(?:https?|hxxps?):\/\/|www\.)[^\s<>"'`]+|\b(?:[a-z0-9-]+(?:\.|\[\.\]))+(?:com|org|net|in|xyz|top|tk|ml|click|info|vip|buzz|co)(?:\/[^\s<>"'`]*)?/gi;
   for (const match of text.matchAll(pattern)) {
     const raw = match[0];
     const start = match.index ?? 0;
@@ -81,7 +85,7 @@ export function inspectLink(input: string): LinkInspection {
     const isShortener = SHORTENERS.has(host) || SHORTENERS.has(rootDomain);
     const riskyTld = RISKY_TLDS.has(tld);
     const isIp = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host) && host.split(".").every((part) => Number(part) <= 255);
-    const isApk = parsed.pathname.toLowerCase().includes(".apk");
+    const isApk = /\.apk\b/i.test(parsed.pathname);
     const isOfficialLike = OFFICIAL_ROOTS.has(rootDomain);
     const impersonationKeywords = isOfficialLike
       ? []
@@ -98,7 +102,7 @@ export function inspectLink(input: string): LinkInspection {
       riskyTld ? 38 : 0,
       isIp ? 72 : 0,
       parsed.protocol === "http:" ? 24 : 0,
-      isApk ? 62 : 0,
+      isApk ? 72 : 0,
       impersonationKeywords.length > 0 ? 54 : 0,
     ].reduce((total, point) => total + point, 0);
     return {

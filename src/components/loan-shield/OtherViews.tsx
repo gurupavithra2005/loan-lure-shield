@@ -107,13 +107,16 @@ interface BenchReport {
   latency: number;
 }
 
+function percent(numerator: number, denominator: number): string {
+  return `${Math.round((numerator / Math.max(1, denominator)) * 100)}%`;
+}
+
 function calculateMetrics(cases: EvaluatedCase[]) {
   const truePositive = cases.filter((item) => item.item.expectedScam && item.predictedScam).length;
   const trueNegative = cases.filter((item) => !item.item.expectedScam && !item.predictedScam).length;
   const falsePositive = cases.filter((item) => !item.item.expectedScam && item.predictedScam).length;
   const falseNegative = cases.filter((item) => item.item.expectedScam && !item.predictedScam).length;
   const count = Math.max(1, cases.length);
-  const percent = (numerator: number, denominator: number) => `${Math.round((numerator / Math.max(1, denominator)) * 100)}%`;
   return {
     accuracy: percent(truePositive + trueNegative, count),
     precision: percent(truePositive, truePositive + falsePositive),
@@ -224,7 +227,7 @@ export function HistoryView({ language, history, summaryOnly, onPrivacyChange, o
       </section>
       <section className="panel data-flow-panel">
         <div className="section-heading"><div><div className="eyebrow">100% ON-DEVICE</div><h2>{t("dataFlow")}</h2></div><ShieldCheck size={19} aria-hidden="true" /></div>
-        <div className="flow-row"><div className="flow-node"><span>01</span><strong>{t("userText")}</strong><small>{t("scoreOnly")}</small></div><ArrowUpRight className="flow-arrow" size={17} aria-hidden="true" /><div className="flow-node flow-engine"><span>02</span><strong>{t("localEngine")}</strong><small>Rule patterns · no server</small></div><ArrowUpRight className="flow-arrow" size={17} aria-hidden="true" /><div className="flow-node"><span>03</span><strong>{t("verdict")}</strong><small>{t("saved")}</small></div></div>
+        <div className="flow-row"><div className="flow-node"><span>01</span><strong>{t("userText")}</strong><small>{summaryOnly ? t("scoreOnly") : t("storedLocally")}</small></div><ArrowUpRight className="flow-arrow" size={17} aria-hidden="true" /><div className="flow-node flow-engine"><span>02</span><strong>{t("localEngine")}</strong><small>Rule patterns · no server</small></div><ArrowUpRight className="flow-arrow" size={17} aria-hidden="true" /><div className="flow-node"><span>03</span><strong>{t("verdict")}</strong><small>{t("saved")}</small></div></div>
         <div className="flow-blocked"><ExternalLink size={16} aria-hidden="true" /><strong>{t("internet")}</strong><span>{t("zeroArrow")}</span></div>
       </section>
       <section className="panel transparency-panel"><div className="eyebrow">FIN07 · PROTOTYPE NOTES</div><h2>{t("transparency")}</h2><p>{t("limitText")}</p><p className="official-reference">{t("stepOfficial")}</p></section>

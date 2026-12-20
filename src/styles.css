@@ -446,7 +446,8 @@
   .header-inner, .main-shell { width: min(100% - 30px, 720px); }
   .header-inner { min-height: 74px; }
   .desktop-tabs-wrap { display: none; }
-  .mobile-tabs-wrap { display: block; overflow-x: auto; padding: 0 15px 10px; scrollbar-width: none; }
+  .mobile-tabs-wrap { position: relative; display: block; overflow-x: auto; padding: 0 15px 10px; scrollbar-width: none; }
+  .mobile-tabs-wrap::after { content: ""; position: absolute; z-index: 1; top: 0; right: 9px; bottom: 10px; width: 22px; background: linear-gradient(90deg, oklch(1 0 0 / 0%), oklch(1 0 0 / 94%)); pointer-events: none; }
   .mobile-tabs-wrap::-webkit-scrollbar { display: none; }
   .mobile-tabs-wrap .app-tabs { width: max-content; }
   .identity-strip { padding-top: 14px; }
@@ -468,7 +469,7 @@
   .language-switch button { padding: 5px 7px; font-size: 9px; }
   .mobile-tabs-wrap { padding-inline: 9px; }
   .app-tabs { gap: 2px; padding: 4px; }
-  .app-tab { min-height: 34px; padding: 0 10px; font-size: 9px; }
+  .app-tab { min-height: 34px; gap: 5px; padding: 0 8px; font-size: 10px; }
   .app-tab svg { width: 14px; }
   .identity-strip { gap: 5px; padding: 12px 0 9px; overflow-x: auto; }
   .identity-chip { flex: 0 0 auto; padding: 5px 7px; font-size: 7px; }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Link2, LockKeyhole, MessageSquareText, Microscope, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -8,6 +8,7 @@ import { ScanResults } from "@/components/loan-shield/ScanResults";
 import { SYNTHETIC_SAMPLES } from "@/data/syntheticSamples";
 import { TRANSLATIONS, translate, type AppLanguage, type TranslationKey } from "@/data/translations";
 import { scanMessage } from "@/lib/loanScanner";
+import { isRecentDuplicateScan, type RecentHistoryScan } from "@/lib/history";
 import { Route } from "@/routes/index";
 
 type TabId = "scanner" | "inspector" | "library" | "bench" | "history";
@@ -88,6 +89,7 @@ export function LoanShieldApp() {
   const [history, setHistory] = useState<HistoryRecord[]>([]);
   const [summaryOnly, setSummaryOnly] = useState(false);
   const [storageReady, setStorageReady] = useState(false);
+  const lastSavedScan = useRef<RecentHistoryScan | null>(null);
   const t = (key: TranslationKey) => translate(language, key);
   const detectedLanguage = useMemo(() => scanMessage(text).language, [text]);
 
@@ -122,10 +124,12 @@ export function LoanShieldApp() {
     const analysis = scanMessage(text);
     const scanDuration = performance.now() - started;
     setResult(analysis);
-    if (storageReady) {
+    const scannedAt = Date.now();
+    if (storageReady && !isRecentDuplicateScan(text, lastSavedScan.current, scannedAt)) {
+      lastSavedScan.current = { message: text, savedAt: scannedAt };
       const nextHistory: HistoryRecord[] = [
         {
-          id: `${Date.now()}-${analysis.riskScore}`,
+          id: `${scannedAt}-${analysis.riskScore}`,
           riskScore: analysis.riskScore,
           verdict: analysis.verdict,
           confidence: analysis.confidence,
@@ -173,6 +177,7 @@ export function LoanShieldApp() {
       window.localStorage.removeItem(PRIVACY_STORAGE_KEY);
       setHistory([]);
       setSummaryOnly(false);
+      lastSavedScan.current = null;
       setText("");
       setResult(null);
     } catch {
@@ -194,7 +199,7 @@ export function LoanShieldApp() {
         <div className="header-inner">
           <Link className="brand-lockup" to="/" aria-label="LoanShield home" onClick={() => { setText(""); setResult(null); }}>
             <span className="brand-mark"><ShieldCheck size={23} strokeWidth={2.2} aria-hidden="true" /></span>
-            <span className="brand-name">Loan<span>Shield</span><small>{t("subtitle")}</small></span>
+            <span className="brand-name whitespace-nowrap">Loan<span>Shield</span><small>{t("subtitle")}</small></span>
           </Link>
           <div className="header-right">
             <span className="live-privacy"><i aria-hidden="true" />{t("privacy")}</span>
@@ -227,7 +232,7 @@ export function LoanShieldApp() {
             <section className="scanner-layout">
               <div className="scanner-input-column">
                 <article className="panel scan-input-panel">
-                  <div className="section-heading input-heading"><div><label className="eyebrow" htmlFor="loan-message">{t("messageLabel")}</label><h2>{t("quickTry")}</h2></div><span className="on-device-chip"><LockKeyhole size={12} aria-hidden="true" />{t("onDevice")}</span></div>
+                  <div className="section-heading input-heading"><div><label className="eyebrow" htmlFor="loan-message">{t("messageLabel")}</label><h2>{t("pasteMessage")}</h2></div><span className="on-device-chip"><LockKeyhole size={12} aria-hidden="true" />{t("onDevice")}</span></div>
                   <div className="textarea-shell">
                     <textarea id="loan-message" value={text} onChange={(event) => { setText(event.target.value); setResult(null); }} placeholder={t("placeholder")} maxLength={5000} />
                     <div className="textarea-footer"><span>{text.length} / 5,000 {t("chars")}</span><span className="detected-language"><span className="language-indicator" />{t("detected")}: <strong>{t(detectedLanguage === "Tamil" ? "languageTamil" : detectedLanguage === "Tanglish" ? "languageTanglish" : detectedLanguage === "Mixed" ? "languageMixed" : "languageEnglish")}</strong></span></div>
