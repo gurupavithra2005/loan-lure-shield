@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { HistoryView, LinkInspectorView, SampleLibraryView, TestBenchView, type HistoryRecord } from "@/components/loan-shield/OtherViews";
 import { ScanResults } from "@/components/loan-shield/ScanResults";
 import { SYNTHETIC_SAMPLES } from "@/data/syntheticSamples";
-import { TRANSLATIONS, translate, type AppLanguage, type TranslationKey } from "@/data/translations";
+import { translate, type AppLanguage, type TranslationKey } from "@/data/translations";
 import { scanMessage } from "@/lib/loanScanner";
 import { isRecentDuplicateScan, type RecentHistoryScan } from "@/lib/history";
 import { Route } from "@/routes/index";
